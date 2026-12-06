@@ -6,3 +6,7 @@ Data/raw_eagle1_csvs/eaglei_outages_2018.csv
 Data/raw_eagle1_csvs/eaglei_outages_2020.csv
 Data/raw_eagle1_csvs/eaglei_outages_2022.csv
 Data/raw_eagle1_csvs/MCC.csv
+Data/census_counties.txt
+Data/coverageE1.db
+Data/outagesE1.db
+Data/weather.db
