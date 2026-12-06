@@ -1,16 +1,18 @@
 import sqlite3
 import csv
 import os
+from pathlib import Path
 
+#Author: Ishaan Mhatre 
+#creates the databases from Eagle-I data 
 
-#test to import files using sqlite3
-
+#creates and connects to the outage database, if not already created.
 def create_outagedb():
     #save database path into the data folder
     try:
-        dirname = os.path.dirname(os.path.abspath(__file__))
+        dirname = Path(__file__).resolve().parent
     except NameError:
-        dirname = os.getcwd()
+        dirname = Path.getcwd()
 
     db_path = os.path.join(dirname, "outagesE1.db")
     connection = sqlite3.connect(db_path)
@@ -41,10 +43,10 @@ def create_outagedb():
         years = [2018, 2019, 2020, 2021, 2022]
         tristate = ["Connecticut", "New Jersey", "New York"]
         insert_data = "INSERT INTO outages (fips_code, county, state, customers_out, run_start_time) VALUES(?,?,?,?,?)"
-        dirname = os.getcwd()
         for year in range(2018, 2023):
             print(f"Current year: {year}")
-            filename = os.path.join(dirname, "Data", "raw_eagle1_csvs", f"eaglei_outages_{year}.csv")
+            format_year = f"eaglei_outages_{year}.csv"
+            filename = dirname / "raw_eagle1_csvs" / format_year
             with open(filename, "r") as file:
                 info = csv.DictReader(file)
 
@@ -64,12 +66,12 @@ def create_outagedb():
     finally:
         connection.close()
 
-#create and connect to the coverage database, if not already made
+#create and connect to the coverage database, if not already created. 
 def create_coveragedb():
     try:
-        dirname = os.path.dirname(os.path.abspath(__file__))
+        dirname = Path(__file__).resolve().parent
     except NameError:
-        dirname = os.getcwd()
+        dirname = Path.getcwd()
     
     db_path = os.path.join(dirname, "coverageE1.db")
     connection = sqlite3.connect(db_path)
@@ -100,15 +102,15 @@ def create_coveragedb():
             return(print(f"Database already created with {row_count} rows, skipping execution."))
 
     #setup correct file to be opened with csv
-        dirname = os.getcwd()
-        filename = os.path.join(dirname, r"Data\raw_eagle1_csvs\coverage_history.csv")
-        file = open(filename)
-        info = csv.reader(file)
+        filename = dirname / "raw_eagle1_csvs" / "coverage_history.csv"
+        print(filename)
+        with open(filename, "r", newline="", encoding="utf-8") as file:
+            info = csv.reader(file)
 
-    #SQL query to insert into the table
-        insert_data = "INSERT INTO coverage (year, state, total_customers, min_covered, max_covered, min_pct_covered, max_pct_covered) VALUES(?, ?, ?, ?, ?, ?, ?)"
+        #SQL query to insert into the table
+            insert_data = "INSERT INTO coverage (year, state, total_customers, min_covered, max_covered, min_pct_covered, max_pct_covered) VALUES(?, ?, ?, ?, ?, ?, ?)"
 
-        cursor.executemany(insert_data, info)
+            cursor.executemany(insert_data, info)
 
     #SQL query
         select_tristate = "SELECT * FROM coverage WHERE state IN ('NJ', 'NY', 'CT')"
