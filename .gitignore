@@ -10,3 +10,20 @@ Data/census_counties.txt
 Data/coverageE1.db
 Data/outagesE1.db
 Data/weather.db
+Data/project_analysis_output/2022_test_predictions.csv
+Data/project_analysis_output/classification_metrics.csv
+Data/project_analysis_output/county_day_dataset.csv
+Data/project_analysis_output/feature_importance.png
+Data/project_analysis_output/logistic_model.joblib
+Data/project_analysis_output/logistic_regression_confusion_matrix.png
+Data/project_analysis_output/monthly_outage_trend.png
+Data/project_analysis_output/random_forest_confusion_matrix.png
+Data/project_analysis_output/random_forest_model.joblib
+Data/project_analysis_output/random_forest_regressor.joblib
+Data/project_analysis_output/regression_metrics.csv
+Data/project_analysis_output/roc_curves.png
+Data/project_analysis_output/top_2022_risk_counties.png
+Data/project_analysis_output/2022_sgdc_test_predictions.csv
+Data/project_analysis_output/a=5e-05_l2 reg_confusion_matrix.png
+Data/project_analysis_output/sgdc_classification_metrics.csv
+Data/project_analysis_output/sgdc_model.joblib
