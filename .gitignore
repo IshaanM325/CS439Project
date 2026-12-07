@@ -27,3 +27,4 @@ Data/project_analysis_output/2022_sgdc_test_predictions.csv
 Data/project_analysis_output/a=5e-05_l2 reg_confusion_matrix.png
 Data/project_analysis_output/sgdc_classification_metrics.csv
 Data/project_analysis_output/sgdc_model.joblib
+Data/project_analysis_output/a=0.0001_l2 reg_confusion_matrix.png

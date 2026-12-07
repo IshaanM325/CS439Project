@@ -119,7 +119,8 @@ def main():
     preprocessor = ColumnTransformer(
         [
             ("category", OneHotEncoder(handle_unknown="ignore"), categorical_features),
-            ("numeric", "passthrough", available_numeric),
+            #StandardScaler applied to ensure gradient descent applies on the same scale, enabling convergence 
+            ("numeric", StandardScaler(), available_numeric),
         ]
     )
 
@@ -131,7 +132,7 @@ def main():
     #hyperparameters for the SGDClassifier
     loss = 'log_loss'
     regularization = 'l2'
-    alpha = 0.00005
+    alpha = 0.0001
     sgdc = Pipeline(
         [
             ("preprocess", preprocessor),
@@ -141,10 +142,11 @@ def main():
                     loss=loss,
                     penalty=regularization,
                     alpha=alpha,
-                    max_iter=3000,
+                    max_iter=5000,
                     tol=0.0001,
+                    eta0=0.01,
                     learning_rate="optimal",
-                    class_weight="balanced",
+                    class_weight=None,
                     average=True,
                     random_state=42
                 )
