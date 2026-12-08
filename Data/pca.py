@@ -54,7 +54,7 @@ def visualize_correlation(data):
     plt.title("Correlation Heatmap of Key Features")
     plt.tight_layout()
     plt.show()
-    plt.savefig(OUTPUT_DIR / "correlation_heatmap.png")
+    plt.close()
 
 def visualize_PCA(data):
     converted_data = preprocess_data(data)
@@ -72,8 +72,9 @@ def visualize_PCA(data):
     plt.ylabel("Cumulative Explained Variance")
     plt.title("PCA Explained Variance vs Number of Components")
     plt.grid()
+    plt.savefig(OUTPUT_DIR / "pca_explained_variance.png", dpi=200)
     plt.show()
-    plt.savefig(OUTPUT_DIR / "pca_explained_variance.png")
+    plt.close()
     print(exp_var_ratio)
 
 def main():
