@@ -40,11 +40,12 @@ OUTPUT_DIR = BASE_DIR / "project_analysis_output"
 CLEANED_CSV = OUTPUT_DIR / "county_day_dataset.csv"
 
 ##Modified version of the classification report in analyis.py to include features relevant to gradient descent 
-def sgdc_classification_report(loss, regularization, alpha, model, x_test, y_test):
+def sgdc_classification_report(name, loss, regularization, alpha, model, x_test, y_test):
     predictions = model.predict(x_test)
     probabilities = model.predict_proba(x_test)[:, 1]
 
     report = {
+        "Name": name,
         "Loss Function": loss,
         "Regularization": regularization,
         "Alpha": alpha,        
@@ -58,10 +59,11 @@ def sgdc_classification_report(loss, regularization, alpha, model, x_test, y_tes
     }
     matrix = confusion_matrix(y_test, predictions)
 
-    print(f"\n Classification: Loss Function: {loss}, "
-      f"Regularization: {regularization}, Alpha: {alpha}")
+    print(f"\n Classification: {name}")
+    print(f" Loss Function: {loss}, "
+          f"Regularization: {regularization}, Alpha: {alpha}")
     for metric, value in report.items():
-        if metric not in ["Loss Function", "Regularization"]:
+        if metric not in ["Name", "Loss Function", "Regularization"]:
             if isinstance(value, (int, float)):
                 print(f"{metric}: {value:.6f}")
             else:
@@ -75,7 +77,7 @@ def sgdc_classification_report(loss, regularization, alpha, model, x_test, y_tes
     display.plot(cmap="Blues")
     plt.title(f"a={alpha}, reg={regularization} - 2022 Test Data")
     plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / f"a={alpha}_{regularization} reg_confusion_matrix.png")
+    plt.savefig(OUTPUT_DIR / f"{name}_a={alpha}_{regularization}_reg_confusion_matrix.png")
     plt.close()
     return report, predictions
 
@@ -155,7 +157,7 @@ def main():
     )
 
     sgdc.fit(x_train, y_train)
-    sgdc_report, sgdc_predictions = sgdc_classification_report(loss, regularization, alpha, sgdc, x_test, y_test)
+    sgdc_report, sgdc_predictions = sgdc_classification_report("SGD Classifier", loss, regularization, alpha, sgdc, x_test, y_test)
 
     #Known parameters from the test split
     test_output = testing[

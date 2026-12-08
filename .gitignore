@@ -28,3 +28,15 @@ Data/project_analysis_output/a=5e-05_l2 reg_confusion_matrix.png
 Data/project_analysis_output/sgdc_classification_metrics.csv
 Data/project_analysis_output/sgdc_model.joblib
 Data/project_analysis_output/a=0.0001_l2 reg_confusion_matrix.png
+Data/__pycache__/analysis.cpython-311.pyc
+Data/__pycache__/gradient_descent.cpython-311.pyc
+Data/project_analysis_output/classification_metrics_with_PCA.csv
+Data/project_analysis_output/correlation_heatmap.png
+Data/project_analysis_output/logistic_regression_with_pca_(8_pcs)_confusion_matrix.png
+Data/project_analysis_output/logistic_regression_with_pca_(10_pcs)_confusion_matrix.png
+Data/project_analysis_output/logistic_regression_with_pca_(n_components=8)_confusion_matrix.png
+Data/project_analysis_output/logistic_regression_with_pca_confusion_matrix.png
+Data/project_analysis_output/pca_explained_variance.png
+Data/project_analysis_output/SGD Classifier with PCA 8 PCs_a=0.0001_l2_reg_confusion_matrix.png
+Data/project_analysis_output/SGD Classifier with PCA 10 PCs_a=0.0001_l2_reg_confusion_matrix.png
+Data/project_analysis_output/SGD Classifier_a=0.0001_l2_reg_confusion_matrix.png
