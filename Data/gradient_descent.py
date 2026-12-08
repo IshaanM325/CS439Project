@@ -22,7 +22,6 @@ from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
     precision_score,
-    r2_score,
     recall_score,
     roc_auc_score,
     roc_curve,
@@ -55,7 +54,6 @@ def sgdc_classification_report(name, loss, regularization, alpha, model, x_test,
         "recall": recall_score(y_test, predictions, zero_division=0),
         "f1": f1_score(y_test, predictions, zero_division=0),
         "roc_auc": roc_auc_score(y_test, probabilities),
-        "R^2": r2_score(y_test, predictions),
     }
     matrix = confusion_matrix(y_test, predictions)
 

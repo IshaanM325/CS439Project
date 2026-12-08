@@ -40,3 +40,6 @@ Data/project_analysis_output/pca_explained_variance.png
 Data/project_analysis_output/SGD Classifier with PCA 8 PCs_a=0.0001_l2_reg_confusion_matrix.png
 Data/project_analysis_output/SGD Classifier with PCA 10 PCs_a=0.0001_l2_reg_confusion_matrix.png
 Data/project_analysis_output/SGD Classifier_a=0.0001_l2_reg_confusion_matrix.png
+Data/project_analysis_output/logistic_regression_with_pca_(8_pcs),_test_train_data_confusion_matrix.png
+Data/project_analysis_output/SGD Classifier test_a=0.0001_l2_reg_confusion_matrix.png
+Data/project_analysis_output/SGD Classifier test_a=0.0001_None_reg_confusion_matrix.png
