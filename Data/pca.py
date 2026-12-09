@@ -3,6 +3,7 @@ import seaborn as sns
 from pathlib import Path
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
@@ -12,6 +13,7 @@ from sklearn.linear_model import LogisticRegression, SGDClassifier
 import numpy as np
 import gradient_descent
 import analysis 
+
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "project_analysis_output"
@@ -85,9 +87,9 @@ def main():
 
     ##read data directly from the csv file created in analysis.py to save time from data processing
     data = pd.read_csv(CLEANED_CSV)
-    visualize_correlation(data)
+    #visualize_correlation(data)
     visual_pca_data = data.copy()
-    visualize_PCA(visual_pca_data)
+    #visualize_PCA(visual_pca_data)
 
     scaler = StandardScaler()
 
@@ -135,7 +137,7 @@ def main():
             (
                 "county_frequency",
                 FrequencyEncoder(),
-                frequency_features
+                ["county"]
             ),
             (
                 "numeric",
@@ -150,7 +152,7 @@ def main():
     y_train = train["high_risk"]
     y_test = test["high_risk"]
 
-    num_components = 8
+    num_components = 10
 
     pca_pipeline = Pipeline([
         ("preprocess", lr_preprocessor),
@@ -197,6 +199,29 @@ def main():
         ]
     )
 
+    forest = Pipeline(
+        [
+            (
+                "model",
+                RandomForestClassifier(
+                    n_estimators=120,
+                    max_depth=16,
+                    min_samples_leaf=10,
+                    class_weight="balanced",
+                    n_jobs=-1,
+                    random_state=42,
+                ),
+            ),
+        ]
+    )
+    forest.fit(x_train_pca, y_train)
+    forest_report, forest_predictions = analysis.classification_report(
+        "Random Forest with PCA",
+        forest,
+        x_test_pca,
+        y_test,
+    )
+
     sgdc_PCA.fit(x_train_pca, y_train)
     sgdc_report, sgdc_predictions = gradient_descent.sgdc_classification_report(f"SGD Classifier with PCA {num_components} PCs", loss, regularization, alpha, sgdc_PCA, x_test_pca, y_test)
 
@@ -220,13 +245,28 @@ def main():
     ].copy()
     test_output["logistic_prediction"] = logistic_PCA_predictions
     test_output["sgdc_prediction"] = sgdc_predictions
+    test_output["forest_prediction"] = forest_predictions
     test_output.to_csv(OUTPUT_DIR / "2022_test_predictions.csv", index=False)
 
-    classification_metrics = pd.DataFrame([logistic_PCA_report, sgdc_report])
+    classification_metrics = pd.DataFrame([logistic_PCA_report, sgdc_report, forest_report])
     classification_metrics.to_csv(
         OUTPUT_DIR / "classification_metrics_with_PCA.csv",
         index=False,
     )
+    probabilities = logistic_PCA.predict_proba(x_test_pca)[:, 1]
+
+    print("Minimum:", probabilities.min())
+    print("Maximum:", probabilities.max())
+    print("Mean:", probabilities.mean())
+    print("Median:", np.median(probabilities))
+    print("Std:", probabilities.std())
+
+    results = pd.DataFrame({
+    "actual": y_test,
+    "probability": probabilities
+    })
+
+    print(results.groupby("actual")["probability"].describe())
 
     
     
