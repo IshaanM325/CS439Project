@@ -71,3 +71,16 @@ Data/project_analysis_output/sgdc, 11 PCS_precision_recall_curve.png
 Data/project_analysis_output/sgdc, 12 PCS_confusion_matrix.png
 Data/project_analysis_output/sgdc, 12 PCS_precision_recall_curve.png
 Data/project_analysis_output/test_pca_explained_variance.png
+Testing_Data/census_counties.txt
+Testing_Data/coverageE1.db
+Testing_Data/outagesE1.db
+Testing_Data/weather.db
+Testing_Data/__pycache__/analysis.cpython-311.pyc
+Testing_Data/__pycache__/gradient_descent.cpython-311.pyc
+Testing_Data/raw_eagle1_csvs/coverage_history.csv
+Testing_Data/raw_eagle1_csvs/eaglei_outages_2018.csv
+Testing_Data/raw_eagle1_csvs/eaglei_outages_2019.csv
+Testing_Data/raw_eagle1_csvs/eaglei_outages_2020.csv
+Testing_Data/raw_eagle1_csvs/eaglei_outages_2021.csv
+Testing_Data/raw_eagle1_csvs/eaglei_outages_2022.csv
+Testing_Data/raw_eagle1_csvs/MCC.csv
