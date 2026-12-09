@@ -318,8 +318,7 @@ def create_weatherdb():
         #always close the database, even if something above crashed
         connection.close()
 
-#Creates the county-day dataset, matching outage and customer information from Eagle-I data
-#to weather data. 
+#Creates the county-day dataset, matching outage and customer information from Eagle-I data to weather data. 
 def clean_datasets():
     try:
         dirname = BASE_DIR

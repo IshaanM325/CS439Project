@@ -12,7 +12,7 @@ OUTPUT_DIR = BASE_DIR / "output_files"
 PREDICTIONS = OUTPUT_DIR / "2022_gb_test_predictions.csv"
 
 def plot_map():
-    #Obtain the borders for each county from 2022
+    #Obtain the borders for each county using US Census data from 2021, to match the FIPS codes used in our datasets 
     COUNTY_URL = (
         "https://www2.census.gov/geo/tiger/TIGER2021/COUNTY/"
         "tl_2021_us_county.zip"
@@ -96,7 +96,7 @@ def plot_map():
 def main():
     if not PREDICTIONS.exists():
         raise FileNotFoundError(
-            f"{PREDICTIONS} does not exist, please make sure to run the model first."
+            f"{PREDICTIONS} does not exist, please make sure to run outage_prediction_models.py first."
         )
     plot_map()
 
