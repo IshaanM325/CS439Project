@@ -5,9 +5,13 @@ import os
 import io
 import time
 import zipfile
-import requests   # if you get an error here, run: python -m pip install requests
 
-#This file should be run first, before outage_model.py or map_results.py!#
+#Make sure these libaries are installed before trying to run this file
+import pandas as pd
+import requests 
+#
+
+#This file should be run first, before outage_model.py or map_results.py!
 #Due to the large size of the outage datasets, the first database might take a minimum of 5 minutes to create.#
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -20,7 +24,7 @@ def create_outagedb():
         dirname = os.getcwd()
 
     #Obtain the correct path to save the dataset and read csv data
-    db_path = dirname / "Datasets" / "outagesE1.db"
+    db_path = dirname / "Datasets" / "outagesEI.db"
     csv_path = dirname / "raw_eaglei_csvs"
 
     #Connect to the database and create a cursor
@@ -48,8 +52,19 @@ def create_outagedb():
         if(row_count > 0):
             return(print(f"Database already created with {row_count} rows, skipping execution."))
 
+
+
         #iterate over all years and entries and only include the tri-state 
         years = [2018, 2019, 2020, 2021, 2022]
+
+        #Check that all eaglei csvs are in the correct folder before attempting to create the database
+        for year in range(2018, 2023):
+            format_year = f"eaglei_outages_{year}.csv"
+            filename = csv_path / format_year
+            if not filename.exists():
+                raise FileNotFoundError(
+                            f"{filename} does not exist. Please make sure you have extracted all files from raw_eaglei_csvs.zip into the raw_eaglei_csvs folder."
+                        )
         tristate = ["Connecticut", "New Jersey", "New York"]
         insert_data = "INSERT INTO outages (fips_code, county, state, customers_out, run_start_time) VALUES(?,?,?,?,?)"
         print("Creating outage database. This process will take some time.\n")
@@ -85,7 +100,7 @@ def create_coveragedb():
         dirname = os.getcwd()
 
     #Set the correct paths to create the database and read csv data
-    db_path = dirname / "Datasets" / "coverageE1.db"
+    db_path = dirname / "Datasets" / "coverageEI.db"
     csv_path = dirname / "raw_eaglei_csvs"
 
     #Connect to the database and create a cursor
@@ -117,7 +132,8 @@ def create_coveragedb():
     #setup correct file to be opened with csv
         print("Creating coverage database.\n")
         filename = csv_path / "coverage_history.csv"
-        print(filename)
+        if not filename.exists():
+            raise FileNotFoundError(f"{filename} does not exist. Please make all files from raw_eaglei_csvs.zip were extracted into the raw_eaglei_csvs folder.")
         with open(filename, "r", newline="", encoding="utf-8") as file:
             info = csv.reader(file)
 
@@ -302,12 +318,124 @@ def create_weatherdb():
         #always close the database, even if something above crashed
         connection.close()
 
+#Creates the county-day dataset, matching outage and customer information from Eagle-I data
+#to weather data. 
+def clean_datasets():
+    try:
+        dirname = BASE_DIR
+    except NameError:
+        dirname = os.getcwd()
+
+    #Use constants to represent file paths 
+    OUTAGE_DB = dirname / "Datasets" / "outagesEI.db"
+    COVERAGE_DB = dirname / "Datasets" / "coverageEI.db"
+    OUTPUT_DIR = dirname / "Datasets" / "county_day_dataset.csv"
+
+
+    #Catch errors in case this code is run without the Outage database
+    if not OUTAGE_DB.exists():
+        raise FileNotFoundError(
+            f"{OUTAGE_DB} does not exist. Please make sure create_outagedb() ran without errors."
+        )
+
+    #SQL query to select the relevant information from the outage database 
+    query = """
+        SELECT
+            substr(run_start_time, 1, 10) AS date,
+            fips_code,
+            county,
+            state,
+            CAST(SUM(customers_out) AS INTEGER) AS total_customers_out,
+            CAST(MAX(customers_out) AS INTEGER) AS peak_customers_out,
+            COUNT(*) AS observation_count,
+            AVG(CAST(substr(run_start_time, 12, 2) AS INTEGER)) AS average_observation_hour
+        FROM outages
+        GROUP BY substr(run_start_time, 1, 10), fips_code, county, state
+    """
+
+    #Connect to the database and read the queried information into a dataframe 
+    with sqlite3.connect(OUTAGE_DB) as connection:
+        try:
+            data = pd.read_sql_query(query, connection)
+        finally:
+            connection.close()
+
+    #Seperate the date listing into more detailed temporal information
+    data["date"] = pd.to_datetime(data["date"])
+    data["year"] = data["date"].dt.year
+    data["month"] = data["date"].dt.month
+    data["day_of_year"] = data["date"].dt.day_of_year
+    data["day_of_week"] = data["date"].dt.day_of_week
+    data["is_weekend"] = (data["day_of_week"] >= 5).astype(int)
+
+    #Get data for the seasons based on the month 
+    conditions = [
+        data["month"].isin([12, 1, 2]),
+        data["month"].isin([3, 4, 5]),
+        data["month"].isin([6, 7, 8]),
+    ]
+    data["season"] = pd.Series(
+        pd.NA,
+        index=data.index,
+        dtype="object",
+    )
+    data.loc[conditions[0], "season"] = "Winter"
+    data.loc[conditions[1], "season"] = "Spring"
+    data.loc[conditions[2], "season"] = "Summer"
+    data.loc[data["month"].isin([9, 10, 11]), "season"] = "Fall"
+
+    #If the coverage database is not created, skip coverage features and return the csv
+    if not COVERAGE_DB.exists():
+        print("coverageE1.db was not found. Coverage features will be omitted.")
+        data["total_customers"] = pd.NA
+        data["max_pct_covered"] = pd.NA
+        data.to_csv(OUTPUT_DIR, index=False)
+        return(print(f"Cleaned csv without coverage feeatures saved to {OUTPUT_DIR}"))
+
+    ##Read information from the coverage database into a dataframe
+    state_codes = {"Connecticut": "CT", "New Jersey": "NJ", "New York": "NY"}
+    with sqlite3.connect(COVERAGE_DB) as connection:
+        try:
+            coverage = pd.read_sql_query(
+                "SELECT year, state, total_customers, max_covered, max_pct_covered "
+                "FROM coverage",
+                connection,
+            )
+        finally:
+            connection.close()
+
+    #Use regex to extract the year from coverage information 
+    coverage["coverage_year"] = coverage["year"].astype(str).str.extract(r"/(\d{2})$")[0]
+    coverage["coverage_year"] = pd.to_numeric(coverage["coverage_year"], errors="coerce") + 2000
+
+    #map the states to their state codes 
+    coverage = coverage.rename(columns={"state": "state_code"})
+    data["state_code"] = data["state"].map(state_codes)
+
+    #Merge the coverage information with the rest of the cleaned dataFrame 
+    data = data.merge(
+        coverage,
+        left_on=["state_code", "year"],
+        right_on=["state_code", "coverage_year"],
+        how="left",
+    )
+    data = data.drop(
+        columns=["year_y", "state_code", "coverage_year"],
+        errors="ignore",
+    )
+    data = data.rename(columns={"year_x": "year"})
+
+    data.to_csv(OUTPUT_DIR, index=False)
+    print(f"Cleaned csv saved to {OUTPUT_DIR}")
+
+
 
 
 def main():
     create_coveragedb()
     create_outagedb()
     create_weatherdb()
+    clean_datasets()
 
 if __name__ == "__main__":
     main()
