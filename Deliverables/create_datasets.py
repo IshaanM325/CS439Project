@@ -48,7 +48,7 @@ def create_outagedb():
         cursor.execute("SELECT COUNT(*) FROM outages")
         row_count = cursor.fetchone()[0]
 
-        #Do not rerun if the database already exsists 
+        #End execution early if the database already exsists 
         if(row_count > 0):
             return(print(f"Database already created with {row_count} rows, skipping execution."))
 
@@ -120,7 +120,7 @@ def create_coveragedb():
                     max_pct_covered REAL NOT NULL
                     );
                     '''
-    #creating the table if it does not already exsist 
+    #creating the table if it does not already exist 
         cursor.execute(create_table)
 
         cursor.execute("SELECT COUNT(*) FROM coverage")
