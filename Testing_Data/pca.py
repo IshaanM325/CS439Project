@@ -87,9 +87,9 @@ def main():
 
     ##read data directly from the csv file created in analysis.py to save time from data processing
     data = pd.read_csv(CLEANED_CSV)
-    #visualize_correlation(data)
+    visualize_correlation(data)
     visual_pca_data = data.copy()
-    #visualize_PCA(visual_pca_data)
+    visualize_PCA(visual_pca_data)
 
     scaler = StandardScaler()
 
