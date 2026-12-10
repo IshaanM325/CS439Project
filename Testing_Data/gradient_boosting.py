@@ -63,18 +63,6 @@ def select_fbeta_threshold(y_true, probabilities, beta):
     )
     return float(thresholds[int(np.argmax(fbeta_scores))])
 
-def select_f1_threshold(y_true, probabilities):
-    precision, recall, thresholds = precision_recall_curve(y_true, probabilities)
-    if len(thresholds) == 0:
-        raise ValueError("Cannot select a decision threshold from validation data.")
-
-    f1_scores = (
-        2 * precision[:-1] * recall[:-1]
-        / (precision[:-1] + recall[:-1] + np.finfo(float).eps)
-    )
-    return float(thresholds[int(np.argmax(f1_scores))])
-
-
 
 def main():
     if not CLEANED_CSV.exists():

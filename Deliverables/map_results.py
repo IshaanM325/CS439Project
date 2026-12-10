@@ -17,7 +17,7 @@ def plot_map():
         "https://www2.census.gov/geo/tiger/TIGER2021/COUNTY/"
         "tl_2021_us_county.zip"
     )
-    dates = ["2022-01-01", "2022-12-25"]
+    dates = ["2022-12-01", "2022-12-25"]
 
     data = pd.read_csv(PREDICTIONS)
     # Ensure FIPS codes are consistently formatted
