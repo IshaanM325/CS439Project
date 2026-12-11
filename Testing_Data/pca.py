@@ -93,33 +93,6 @@ def main():
     ]
     )
 
-        
-
-
-
-    
-    '''
-    lr_preprocessor = ColumnTransformer(
-        transformers=[
-            (
-                "category",
-            OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-            categorical_features
-        ),
-            (
-                "county_frequency",
-                FrequencyEncoder(),
-                ["county"]
-            ),
-            (
-                "numeric",
-                "passthrough",
-                available_numeric
-            )
-        ]
-    )
-    '''
-
     x_train = train[categorical_features + ["county"] + available_numeric]
     x_test = test[categorical_features + ["county"] + available_numeric]
     y_train = train["high_risk"]
@@ -137,27 +110,7 @@ def main():
 
     x_train_pca = pca_pipeline.fit_transform(x_train)
     x_test_pca = pca_pipeline.transform(x_test)
-    '''
 
-    C_values = [0.001, 0.01, 0.1, 1, 10, 100]
-    for c in C_values:
-        logistic = Pipeline([
-            ("preprocess", lr_preprocessor),
-            ("model", LogisticRegression(
-                max_iter=5000,
-                class_weight="balanced",
-                C=c,
-                random_state=42
-            ))
-        ])
-        logistic.fit(x_train, y_train)
-
-        probabilities = logistic.predict_proba(x_train)[:, 1]
-
-        auc = roc_auc_score(y_train, probabilities)
-        print(f"C={c}: ROC-AUC={auc:.4f}")
-
-    '''
     loss = 'log_loss'
     regularization = 'l2'
     alpha = 0.0001
@@ -229,12 +182,6 @@ def main():
         OUTPUT_DIR / "classification_metrics_with_PCA.csv",
         index=False,
     )
-    
-    
-
-
-
-
 if __name__ == "__main__":
     main()
 
