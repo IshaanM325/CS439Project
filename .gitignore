@@ -12,7 +12,6 @@ Data/outagesE1.db
 Data/weather.db
 Data/project_analysis_output/2022_test_predictions.csv
 Data/project_analysis_output/classification_metrics.csv
-Data/project_analysis_output/county_day_dataset.csv
 Data/project_analysis_output/feature_importance.png
 Data/project_analysis_output/logistic_model.joblib
 Data/project_analysis_output/logistic_regression_confusion_matrix.png
@@ -86,3 +85,5 @@ Testing_Data/raw_eagle1_csvs/eaglei_outages_2022.csv
 Testing_Data/raw_eagle1_csvs/MCC.csv
 Deliverables/census_counties.txt
 Deliverables/weather.db
+Deliverables/Datasets/coverageEI.db
+Deliverables/Datasets/outagesEI.db
