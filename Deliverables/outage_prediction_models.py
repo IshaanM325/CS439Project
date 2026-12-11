@@ -410,7 +410,7 @@ def main():
             ]
         ].copy()
         test_output["risk_probability"] = test_probabilities
-        test_output["gb_prediction"] = test_predictions
+        test_output[f"{abbreviation}_prediction"] = test_predictions
         test_output.to_csv(
             OUTPUT_DIR / f"2022_{abbreviation}_test_predictions.csv", index=False
         )
