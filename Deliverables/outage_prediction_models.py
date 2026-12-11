@@ -315,6 +315,8 @@ def main():
             model_name = "Random Forest"
             abbreviation = "Forest"
 
+        print(f"Now running {model_name} model\n")
+
         
         model.fit(x_train, y_train)
         validation_probabilities = model.predict_proba(x_validation)[:, 1]
@@ -356,7 +358,7 @@ def main():
         )
         display.plot(cmap="Blues")
         plt.title(
-            f"Gradient Boosting - 2022 Test Data "
+            f"{model_name} - 2022 Test Data "
             f"(validation threshold={selected_threshold:.3f})"
         )
         plt.tight_layout()
@@ -430,7 +432,8 @@ def main():
         print("\n2022 holdout metrics:")
         print(metrics.to_string(index=False, float_format=lambda value: f"{value:.4f}"))
         print(f"\nConfusion matrix [normal, high-risk]: {confusion.tolist()}")
-        print(f"Saved results to: {OUTPUT_DIR}")
+        print(f"Saved results to: {OUTPUT_DIR}\n")
+    print(f"All models ran succesfully. Check {OUTPUT_DIR} to view the confusion matrices and classification metrics.")
     
 if __name__ == "__main__":
     main()

@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output_files"
 PREDICTIONS = OUTPUT_DIR / "2022_gb_test_predictions.csv"
 
-def plot_map():
+def create_heatmap_gb():
     #Obtain the borders for each county using US Census data from 2021, to match the FIPS codes used in our datasets 
     COUNTY_URL = (
         "https://www2.census.gov/geo/tiger/TIGER2021/COUNTY/"
@@ -98,7 +98,7 @@ def main():
         raise FileNotFoundError(
             f"{PREDICTIONS} does not exist, please make sure to run outage_prediction_models.py first."
         )
-    plot_map()
+    create_heatmap_gb()
 
 
 if __name__ == "__main__":
