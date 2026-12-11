@@ -84,3 +84,5 @@ Testing_Data/raw_eagle1_csvs/eaglei_outages_2020.csv
 Testing_Data/raw_eagle1_csvs/eaglei_outages_2021.csv
 Testing_Data/raw_eagle1_csvs/eaglei_outages_2022.csv
 Testing_Data/raw_eagle1_csvs/MCC.csv
+Deliverables/census_counties.txt
+Deliverables/weather.db

@@ -26,14 +26,17 @@ from sklearn.metrics import (
 
 #This file contains the final power outage prediction models, using gradient boosting tuned with a threshold based
 #on our validation data.
-#Run this file after create_datasets.py, otherwise you will recieve an error. 
+
+#Make sure that county_day_dataset.csv is in the Datasets folder, otherwise you will recieve an error.
 
 
 
+#Output directories saved as constants
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output_files"
 CLEANED_CSV = BASE_DIR / "Datasets" / "county_day_dataset.csv"
 
+#Constants representing the train-validation-test split, and our definition of high risk
 TRAIN_THROUGH_YEAR = 2020
 VALIDATION_YEAR = 2021
 TEST_YEAR = 2022
@@ -56,7 +59,7 @@ def classification_metrics(y_true, probabilities, threshold, model_name):
 
 #Selects a threshold that uses a f2 score to prioritize recall, using beta as a factor to determine the weight 
 def select_fbeta_threshold(y_true, probabilities, beta):
-    """Choose a threshold that emphasizes recall (beta > 1)."""
+    #Choose a threshold that emphasizes recall by modifying beta
     precision, recall, thresholds = precision_recall_curve(y_true, probabilities)
     if len(thresholds) == 0:
         raise ValueError("Cannot select a decision threshold from validation data.")
@@ -80,6 +83,7 @@ def select_f1_threshold(y_true, probabilities):
     )
     return float(thresholds[int(np.argmax(f1_scores))])
 
+#Plots the most important features for classification found by the random forest classifier 
 def plot_feature_importance(forest, available_numeric):
     feature_names = forest.named_steps["preprocess"].get_feature_names_out()
     importances = forest.named_steps["model"].feature_importances_
@@ -175,6 +179,7 @@ def main():
     ]
     feature_columns = categorical_features + available_numeric
 
+    #Specific pre_processor used for the tree-based models, which excludes standard scaling
     tree_preprocessor = ColumnTransformer(
         [
             (
@@ -202,7 +207,7 @@ def main():
         ]
     )
 
-    #Use pipelines to create the models of interest 
+    #Use pipelines to create the gradient boosting and random forest models 
     gb_model = Pipeline(
         [
             ("preprocess", tree_preprocessor),
@@ -239,6 +244,8 @@ def main():
         ]
     )
 
+    #seperate preprocessor for the Gradient Descent model, which uses a standardScaler
+    #to standarize all features 
     preprocessor = ColumnTransformer(
             [
                 (
@@ -266,6 +273,8 @@ def main():
                 ),
             ]
     )
+
+    #Use a pipeline to create the gradient descent model with the scaled preprocessor
     gd_model = Pipeline(
         [
             ("preprocess", preprocessor),
@@ -302,6 +311,7 @@ def main():
 
     ##Runs each model against the test data and prints out the metrics for each 
     for i in range(3):
+        #Select the appropriate model and save its name and abbreviation for file output 
         model = final_models[i]
         model_name = ""
         abbreviation = "" 
@@ -317,24 +327,29 @@ def main():
 
         print(f"Now running {model_name} model\n")
 
-        
+        #fit the model to the training data
         model.fit(x_train, y_train)
+        #obtain vallidation probabilities based on the current model
         validation_probabilities = model.predict_proba(x_validation)[:, 1]
         selected_threshold = 0
 
         beta = 1.5  
-        
+
+        #Tune the threshold based on the model
+        #F2 score is used for gradient boosting to prioritze recall
         if(i == 0):
             selected_threshold = select_fbeta_threshold(
                 y_validation, validation_probabilities, beta=beta
             )
+        #F1 score is used for gradient descent and random forest to balance recall and precision
         else:
             selected_threshold = select_f1_threshold(
                 y_validation, validation_probabilities
             )
-        
+
         test_probabilities = model.predict_proba(x_test)[:, 1]
 
+        #Get classification metrics for the current model 
         default_metrics, _ = classification_metrics(
             y_test,
             test_probabilities,
@@ -348,9 +363,11 @@ def main():
             f"{model_name} (validation Tuned threshold)",
         )
 
+        #save metrics to a csv
         metrics = pd.DataFrame([default_metrics, tuned_metrics])
         metrics.to_csv(OUTPUT_DIR / f"{abbreviation}_classification_metrics.csv", index=False)
 
+        #Display confusion matrix for each model
         confusion = confusion_matrix(y_test, test_predictions)
         display = ConfusionMatrixDisplay(
             confusion_matrix=confusion,
@@ -365,6 +382,7 @@ def main():
         plt.savefig(OUTPUT_DIR / f"{abbreviation}_confusion_matrix_f2_beta={beta}.png", dpi=200)
         plt.close()
 
+        #Plot the 
         test_precision, test_recall, _ = precision_recall_curve(
             y_test, test_probabilities
         )

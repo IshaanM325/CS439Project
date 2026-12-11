@@ -11,8 +11,9 @@ import pandas as pd
 import requests 
 #
 
-#This file should be run first, before outage_model.py or map_results.py!
-#Due to the large size of the outage datasets, the first database might take a minimum of 5 minutes to create.#
+#This file is optional, and included if you are interested in producing the datasets from the raw files. 
+#Make sure that all files from raw_eaglei_data.zip is extracted into the raw_eaglei_csvs folder before running this file.
+#Due to the large size of the outage datasets, the first database might take a minimum of 5 minutes to create.
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -147,12 +148,14 @@ def create_coveragedb():
         observations = cursor.execute(select_tristate).fetchall()
 
     #sample output
+        print(f"Coverage database succesfully created at {db_path}\n")
+        print("Printing sample observations.\n")
+
         for i in range(0, 5):
             print(observations[i])
 
     #commit database changes
         connection.commit()
-        print(f"Coverage database succesfully created at {db_path}")
 
     finally:
     #close connection 
@@ -353,11 +356,8 @@ def clean_datasets():
     """
 
     #Connect to the database and read the queried information into a dataframe 
-    with sqlite3.connect(OUTAGE_DB) as connection:
-        try:
-            data = pd.read_sql_query(query, connection)
-        finally:
-            connection.close()
+    outage_connection = sqlite3.connect(OUTAGE_DB)
+    data = pd.read_sql_query(query, outage_connection)
 
     #Seperate the date listing into more detailed temporal information
     data["date"] = pd.to_datetime(data["date"])
@@ -383,6 +383,8 @@ def clean_datasets():
     data.loc[conditions[2], "season"] = "Summer"
     data.loc[data["month"].isin([9, 10, 11]), "season"] = "Fall"
 
+    outage_connection.close()
+
     #If the coverage database is not created, skip coverage features and return the csv
     if not COVERAGE_DB.exists():
         print("coverageE1.db was not found. Coverage features will be omitted.")
@@ -393,16 +395,12 @@ def clean_datasets():
 
     ##Read information from the coverage database into a dataframe
     state_codes = {"Connecticut": "CT", "New Jersey": "NJ", "New York": "NY"}
-    with sqlite3.connect(COVERAGE_DB) as connection:
-        try:
-            coverage = pd.read_sql_query(
+    coverage_connection = sqlite3.connect(COVERAGE_DB)
+    coverage = pd.read_sql_query(                
                 "SELECT year, state, total_customers, max_covered, max_pct_covered "
                 "FROM coverage",
-                connection,
-            )
-        finally:
-            connection.close()
-
+                coverage_connection,
+                )
     #Use regex to extract the year from coverage information 
     coverage["coverage_year"] = coverage["year"].astype(str).str.extract(r"/(\d{2})$")[0]
     coverage["coverage_year"] = pd.to_numeric(coverage["coverage_year"], errors="coerce") + 2000
@@ -426,6 +424,7 @@ def clean_datasets():
 
     data.to_csv(OUTPUT_DIR, index=False)
     print(f"Cleaned csv saved to {OUTPUT_DIR}")
+    coverage_connection.close()
 
 
 
