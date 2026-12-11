@@ -73,7 +73,7 @@ def sgdc_classification_report(name, loss, regularization, alpha, model, x_test,
         display_labels=["Normal", "High-risk"],
     )
     display.plot(cmap="Blues")
-    plt.title(f"a={alpha}, reg={regularization} - 2022 Test Data")
+    plt.title(f"{name} - 2022 Test Data")
     plt.tight_layout()
     plt.savefig(OUTPUT_DIR / f"{name}_a={alpha}_{regularization}_reg_confusion_matrix.png")
     plt.close()
